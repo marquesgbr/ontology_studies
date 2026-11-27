@@ -3,7 +3,7 @@
 % ==============================================================================
 % Artigo Científico — OntoML-Mod (Ontologia de Machine Learning)
 % Centro de Informática — Universidade Federal de Pernambuco (CIn-UFPE)
-% Base Ontológica Consolidada: Projeto/Ontology_02.ttl (Ciclos 1, 2 e 3)
+% Base Ontológica Consolidada (Ciclos 1, 2 e 3)
 % ==============================================================================
 \documentclass[11pt,a4paper]{article}
 
@@ -22,6 +22,8 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{url}
+\usepackage{graphicx}
+\usepackage{float}
 \usepackage{xcolor}
 \usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
@@ -35,6 +37,28 @@
 
 % Macro para termos ontológicos em fonte monoespaçada
 \newcommand{\onto}[1]{\texttt{\small #1}}
+
+% Macro para inserção dos prints de execução das CQs no Protégé:
+% Renderiza automaticamente a imagem quando disponível, mantendo quadro demarcador compilável enquanto a captura não for adicionada.
+\newcommand{\cqprint}[4]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figuras/#1}{%
+      \includegraphics[width=0.96\textwidth,height=0.39\textheight,keepaspectratio]{figuras/#1}%
+    }{%
+      \setlength{\fboxsep}{10pt}%
+      \fcolorbox{cinblue}{codebg}{%
+        \parbox[c][3.6cm][c]{0.92\textwidth}{%
+          \centering\small
+          \textbf{\color{cinblue}[Captura de tela no Protégé --- #2]}\\[4pt]
+          Execução da consulta no plugin \texttt{Snap SPARQL Query} com o raciocinador \texttt{HermiT} ativo.%
+        }%
+      }%
+    }%
+    \caption{#3}
+    \label{#4}
+  \end{figure}%
+}
 
 % Formatação enxuta de títulos
 \titleformat{\section}{\large\bfseries\color{cinblue}}{}{0em}{}
@@ -62,7 +86,9 @@
 \vspace{-0.4cm}
 
 \begin{abstract}
-\noindent\textbf{Resumo.} O avanço acelerado do Aprendizado de Máquina (\emph{Machine Learning} -- ML) produziu uma ampla diversidade de famílias algorítmicas, formulações matemáticas e métricas de validação frequentemente documentadas de modo fragmentado na literatura. Este artigo apresenta a \textbf{OntoML-Mod}, uma ontologia de domínio em OWL~2~DL e Lógicas Descritivas desenvolvida no ambiente Protégé segundo a metodologia \emph{Methontology}. Diferentemente de esquemas voltados apenas a registros de execução experimental ou catálogos de bibliotecas, a OntoML-Mod articula cinco eixos conceituais --- \onto{Algorithms}, \onto{MLTypes}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics} e \onto{Applications} --- por meio de propriedades de objeto inversas, propriedades de dados funcionais e axiomas em Lógica Descritiva validados na literatura científica para algoritmos de agrupamento, modelos baseados em árvores e redes neurais artificiais.
+\noindent\textbf{Resumo.} O avanço acelerado do Aprendizado de Máquina (\emph{Machine Learning} -- ML) produziu uma ampla diversidade de famílias algorítmicas, formulações matemáticas e métricas de validação frequentemente documentadas de modo fragmentado na literatura.
+Este artigo apresenta a \textbf{OntoML-Mod}, uma ontologia de domínio em OWL~2~DL e Lógicas Descritivas desenvolvida no ambiente Protégé segundo a metodologia \emph{Methontology}.
+Diferentemente de esquemas voltados apenas a registros de execução experimental ou catálogos de bibliotecas, a OntoML-Mod articula cinco eixos conceituais --- \onto{Algorithms}, \onto{MLTypes}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics} e \onto{Applications} --- por meio de propriedades de objeto inversas, propriedades de dados funcionais e axiomas em Lógica Descritiva validados na literatura científica para algoritmos de agrupamento, modelos baseados em árvores e redes neurais artificiais.
 
 \smallskip
 \noindent\textbf{Palavras-chave:} Ontologia de Domínio; Aprendizado de Máquina; OWL~2~DL; Lógicas Descritivas; Methontology; Protégé.
@@ -70,7 +96,9 @@
 
 \begin{otherlanguage}{english}
 \begin{abstract}
-\noindent\textbf{Abstract.} The rapid growth of Machine Learning (ML) has generated a wide diversity of algorithmic families, mathematical formulations, and validation metrics that often remain scattered across the literature. This paper presents \textbf{OntoML-Mod}, a domain ontology in OWL~2~DL and Description Logics developed in Protégé following the \emph{Methontology} methodology. Unlike schemas restricted to experimental run logs or software library catalogs, OntoML-Mod connects five core axes---\onto{Algorithms}, \onto{MLTypes}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics}, and \onto{Applications}---through inverse object properties, functional datatype properties, and Description Logic axioms grounded in peer-reviewed literature across clustering, tree-based models, and artificial neural networks.
+\noindent\textbf{Abstract.} The rapid growth of Machine Learning (ML) has generated a wide diversity of algorithmic families, mathematical formulations, and validation metrics that often remain scattered across the literature.
+This paper presents \textbf{OntoML-Mod}, a domain ontology in OWL~2~DL and Description Logics developed in Protégé following the \emph{Methontology} methodology.
+Unlike schemas restricted to experimental run logs or software library catalogs, OntoML-Mod connects five core axes---\onto{Algorithms}, \onto{MLTypes}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics}, and \onto{Applications}---through inverse object properties, functional datatype properties, and Description Logic axioms grounded in peer-reviewed literature across clustering, tree-based models, and artificial neural networks.
 
 \smallskip
 \noindent\textbf{Keywords:} Domain Ontology; Machine Learning; OWL~2~DL; Description Logics; Methontology; Protégé.
@@ -81,13 +109,23 @@
 \section{1. INTRODUÇÃO}
 % ==============================================================================
 
-Historicamente, o Aprendizado de Máquina (\emph{Machine Learning} -- ML) consolidou-se no âmbito da Inteligência Artificial e da Ciência da Computação como o paradigma voltado à construção de modelos computacionais capazes de extrair padrões, generalizar a partir de dados e aprimorar seu desempenho preditivo ou decisório sem programação explícita de cada regra, tornando-se infraestrutura estratégica em áreas como saúde, finanças, indústria, segurança digital e sistemas ciberfísicos~\cite{sarker2021ml}. Em decorrência dessa expansão acelerada e contínua, entretanto, o conhecimento acumulado da área --- compreendendo distintos regimes de aprendizado, famílias de algoritmos, formulações teóricas e critérios de avaliação --- encontra-se amplamente fragmentado e disperso em publicações heterogêneas~\cite{sarker2021ml}. De modo paralelo e independente, o campo da Engenharia de Ontologias, enraizado na Representação do Conhecimento e na Web Semântica, consolidou métodos rigorosos para estruturar conceitualizações formais, explícitas e compartilhadas de domínios complexos por meio de vocabulários padronizados, hierarquias taxonômicas, relações semânticas e axiomas lógicos~\cite{fernandez1997methontology}. Na atualidade, essas especificações formais desempenham papel central ao conferir organização conceitual, interoperabilidade semântica entre humanos e sistemas computacionais, reutilização de conhecimento e suporte à inferência lógica automatizada~\cite{fernandez1997methontology}.
+Historicamente, o Aprendizado de Máquina (\emph{Machine Learning} -- ML) consolidou-se no âmbito da Inteligência Artificial e da Ciência da Computação como o paradigma voltado à construção de modelos computacionais capazes de extrair padrões, generalizar a partir de dados e aprimorar seu desempenho preditivo ou decisório sem programação explícita de cada regra, tornando-se infraestrutura estratégica em áreas como saúde, finanças, indústria, segurança digital e sistemas ciberfísicos~\cite{sarker2021ml}.
+Em decorrência dessa expansão acelerada e contínua, entretanto, o conhecimento acumulado da área --- compreendendo distintos regimes de aprendizado, famílias de algoritmos, formulações teóricas e critérios de avaliação --- encontra-se amplamente fragmentado e disperso em publicações heterogêneas~\cite{sarker2021ml}.
+De modo paralelo e independente, o campo da Engenharia de Ontologias, enraizado na Representação do Conhecimento e na Web Semântica, consolidou métodos rigorosos para estruturar conceitualizações formais, explícitas e compartilhadas de domínios complexos por meio de vocabulários padronizados, hierarquias taxonômicas, relações semânticas e axiomas lógicos~\cite{fernandez1997methontology}.
+Na atualidade, essas especificações formais desempenham papel central ao conferir organização conceitual, interoperabilidade semântica entre humanos e sistemas computacionais, reutilização de conhecimento e suporte à inferência lógica automatizada~\cite{fernandez1997methontology}.
 
-A interseção entre essas duas disciplinas tem motivado a construção de artefatos semânticos voltados à organização formal do ecossistema de Aprendizado de Máquina, a começar pela \textbf{MLOnto}, proposta por Braga, Dias e Regateiro~\cite{braga2020mlonto}, cujo objetivo é estruturar uma base de conhecimento explícita e inferível sobre componentes do domínio para apoiar tanto múltiplos interessados humanos quanto agentes autônomos de software. De forma complementar, a \textbf{ML Ontology} desenvolvida por Humm~\cite{humm2026industry} tem como propósito atuar como grafo de conhecimento leve voltado à prontidão industrial, alinhando terminologias de bibliotecas e ferramentas de automação para sustentar assistentes de configuração e ajuda interativa em plataformas de ciência de dados. Em outra vertente, El~Massari et al.~\cite{elmassari2022diabetes} buscam integrar regras extraídas de modelos preditivos em ontologias clínicas com raciocínio lógico para ampliar a interpretabilidade e o desempenho no apoio ao diagnóstico médico. Por fim, o \textbf{ML-Schema}, concebido por Publio et al.~\cite{publio2018mlschema}, objetiva fornecer um esquema canônico para padronizar o intercâmbio e a reprodutibilidade de metadados experimentais entre plataformas heterogêneas, harmonizando iniciativas correlatas voltadas à anotação de entidades de mineração de dados (\emph{OntoDM-core}), à otimização e meta-mineração de fluxos (\emph{DMOP}) e ao compartilhamento de experimentos (\emph{Exposé} e vocabulário \emph{MEX}). Contudo, embora atendam com êxito à atuação de agentes autônomos, à operação industrial, ao diagnóstico clínico ou à rastreabilidade experimental, essas iniciativas não têm como foco central atuar como um guia estruturado de aprendizagem e estudo para a área, carecendo de uma visão conceitual integrada que relacione didaticamente paradigmas de aprendizado, modelos, fundamentos matemáticos, métricas de avaliação e aplicações.
+A interseção entre essas duas disciplinas tem motivado a construção de artefatos semânticos voltados à organização formal do ecossistema de Aprendizado de Máquina, a começar pela \textbf{MLOnto}, proposta por Braga, Dias e Regateiro~\cite{braga2020mlonto}, cujo objetivo é estruturar uma base de conhecimento explícita e inferível sobre componentes do domínio para apoiar tanto múltiplos interessados humanos quanto agentes autônomos de software.
+De forma complementar, a \textbf{ML Ontology} desenvolvida por Humm~\cite{humm2026industry} tem como propósito atuar como grafo de conhecimento leve voltado à prontidão industrial, alinhando terminologias de bibliotecas e ferramentas de automação para sustentar assistentes de configuração e ajuda interativa em plataformas de ciência de dados.
+Em outra vertente, El~Massari et al.~\cite{elmassari2022diabetes} buscam integrar regras extraídas de modelos preditivos em ontologias clínicas com raciocínio lógico para ampliar a interpretabilidade e o desempenho no apoio ao diagnóstico médico.
+Por fim, o \textbf{ML-Schema}, concebido por Publio et al.~\cite{publio2018mlschema}, objetiva fornecer um esquema canônico para padronizar o intercâmbio e a reprodutibilidade de metadados experimentais entre plataformas heterogêneas, harmonizando iniciativas correlatas voltadas à anotação de entidades de mineração de dados (\emph{OntoDM-core}), à otimização e meta-mineração de fluxos (\emph{DMOP}) e ao compartilhamento de experimentos (\emph{Exposé} e vocabulário \emph{MEX}).
+Contudo, embora atendam com êxito à atuação de agentes autônomos, à operação industrial, ao diagnóstico clínico ou à rastreabilidade experimental, essas iniciativas não têm como foco central atuar como um guia estruturado de aprendizagem e estudo para a área, carecendo de uma visão conceitual integrada que relacione didaticamente paradigmas de aprendizado, modelos, fundamentos matemáticos, métricas de avaliação e aplicações.
 
-Essa lacuna torna-se ainda mais crítica diante da velocidade com que novas metodologias emergem na literatura, fazendo com que estudantes, pesquisadores e profissionais em formação frequentemente empreguem modelos computacionais como ``caixas-pretas'' parametrizadas, sem compreensão clara dos pressupostos teóricos que fundamentam seu funcionamento e condicionam sua escolha~\cite{sarker2021ml}. Sob uma perspectiva formativa e científica, o domínio sólido do Aprendizado de Máquina requer articular em um mesmo arcabouço conceitual como diferentes paradigmas se traduzem em famílias algorítmicas, quais teorias matemáticas os sustentam, por quais critérios seus resultados devem ser avaliados e em que contextos reais são aplicáveis. Justifica-se, portanto, a concepção de uma ontologia construída sob princípios sistemáticos da Engenharia Ontológica~\cite{fernandez1997methontology}, capaz de operar simultaneamente como representação formal decidível em lógica descritiva e como compêndio conceitual navegável de referência para estudo e consolidação do conhecimento na disciplina.
+Essa lacuna torna-se ainda mais crítica diante da velocidade com que novas metodologias emergem na literatura, fazendo com que estudantes, pesquisadores e profissionais em formação frequentemente empreguem modelos computacionais como ``caixas-pretas'' parametrizadas, sem compreensão clara dos pressupostos teóricos que fundamentam seu funcionamento e condicionam sua escolha~\cite{sarker2021ml}.
+Sob uma perspectiva formativa e científica, o domínio sólido do Aprendizado de Máquina requer articular em um mesmo arcabouço conceitual como diferentes paradigmas se traduzem em famílias algorítmicas, quais teorias matemáticas os sustentam, por quais critérios seus resultados devem ser avaliados e em que contextos reais são aplicáveis.
+Justifica-se, portanto, a concepção de uma ontologia construída sob princípios sistemáticos da Engenharia Ontológica~\cite{fernandez1997methontology}, capaz de operar simultaneamente como representação formal decidível em lógica descritiva e como compêndio conceitual navegável de referência para estudo e consolidação do conhecimento na disciplina.
 
-Diante desse contexto, o objetivo deste trabalho é desenvolver, formalizar e validar a \textbf{OntoML-Mod}, uma ontologia de domínio em OWL~2~DL fundamentada em literatura científica revisada por pares e orientada por Questões de Competência~\cite{bezerra2013evaluating,potoniec2020dataset}, concebida como um guia estruturado de aprendizagem e referência conceitual para o Aprendizado de Máquina. Ao organizar semanticamente e interconectar paradigmas de aprendizado, categorias de modelos, alicerces matemáticos, critérios de avaliação, características operacionais e domínios de aplicação em uma estrutura formal consistente e consultável, a ontologia proposta busca apoiar tanto o estudo sistemático e a apropriação teórica da área por iniciantes e especialistas quanto a descoberta automatizada de conhecimento por raciocinadores e consultas semânticas.
+Diante desse contexto, o objetivo deste trabalho é desenvolver, formalizar e validar a \textbf{OntoML-Mod}, uma ontologia de domínio em OWL~2~DL fundamentada em literatura científica revisada por pares e orientada por Questões de Competência~\cite{bezerra2013evaluating,potoniec2020dataset}, concebida como um guia estruturado de aprendizagem e referência conceitual para o Aprendizado de Máquina.
+Ao organizar semanticamente e interconectar paradigmas de aprendizado, categorias de modelos, alicerces matemáticos, critérios de avaliação, características operacionais e domínios de aplicação em uma estrutura formal consistente e consultável, a ontologia proposta busca apoiar tanto o estudo sistemático e a apropriação teórica da área por iniciantes e especialistas quanto a descoberta automatizada de conhecimento por raciocinadores e consultas semânticas.
 
 % ==============================================================================
 \section{2. TRABALHOS RELACIONADOS}
@@ -95,23 +133,32 @@ Diante desse contexto, o objetivo deste trabalho é desenvolver, formalizar e va
 
 \subsection{2.1. Machine Learning Ontology (MLOnto)}
 
-Proposta por Braga, Dias e Regateiro~\cite{braga2020mlonto}, a \textbf{MLOnto} constitui a principal referência de base para o escopo conceitual deste projeto. Desenvolvida no Protégé~5 em OWL com adoção da sintaxe Manchester, a MLOnto foi concebida para fornecer um repositório de conhecimento explícito e inferível voltado tanto a múltiplos \emph{stakeholders} humanos quanto a agentes autônomos de software integrantes do modelo \emph{Autonomous Architecture Over Restricted Domains} (A2RD) no ambiente SKAU~\cite{braga2020mlonto}. Sua arquitetura estrutura o domínio de Aprendizado de Máquina em sete superclasses de topo: \onto{Algorithms}, \onto{Applications}, \onto{Dependencies}, \onto{Dictionary}, \onto{Frameworks}, \onto{Involved} e \onto{MLTypes} (esta última subdividida em \onto{AutoML}, \onto{Reinforcement\_Learning}, \onto{Semi-supervised\_Learning}, \onto{Supervised\_Learning} e \onto{Unsupervised\_Learning}). Ao todo, a MLOnto contabiliza 433 classes, 56 propriedades de objeto, 1 propriedade de dados, 1 indivíduo, 11 propriedades de anotação e 1.877 axiomas~\cite{braga2020mlonto}.
+Proposta por Braga, Dias e Regateiro~\cite{braga2020mlonto}, a \textbf{MLOnto} constitui a principal referência de base para o escopo conceitual deste projeto.
+Desenvolvida no Protégé~5 em OWL com adoção da sintaxe Manchester, a MLOnto foi concebida para fornecer um repositório de conhecimento explícito e inferível voltado tanto a múltiplos \emph{stakeholders} humanos quanto a agentes autônomos de software integrantes do modelo \emph{Autonomous Architecture Over Restricted Domains} (A2RD) no ambiente SKAU~\cite{braga2020mlonto}.
+Sua arquitetura estrutura o domínio de Aprendizado de Máquina em sete superclasses de topo: \onto{Algorithms}, \onto{Applications}, \onto{Dependencies}, \onto{Dictionary}, \onto{Frameworks}, \onto{Involved} e \onto{MLTypes} (esta última subdividida em \onto{AutoML}, \onto{Reinforcement\_Learning}, \onto{Semi-supervised\_Learning}, \onto{Supervised\_Learning} e \onto{Unsupervised\_Learning}).
+Ao todo, a MLOnto contabiliza 433 classes, 56 propriedades de objeto, 1 propriedade de dados, 1 indivíduo, 11 propriedades de anotação e 1.877 axiomas~\cite{braga2020mlonto}.
 
 \subsection{2.2. ML Ontology (An Industry-Ready Machine Learning Ontology)}
 
-Desenvolvida por Humm~\cite{humm2026industry} ao longo de mais de cinco anos com a colaboração de mais de 15 engenheiros do conhecimento, a \textbf{ML Ontology} tem como foco central a prontidão industrial (\emph{industry-readiness}), atuando como espinha dorsal informacional da plataforma de ciência de dados e \emph{Meta-AutoML} denominada OMA-ML. O artefato sustenta dois casos de uso principais: um assistente de configuração de treinamento capaz de harmonizar parâmetros entre bibliotecas e soluções heterogêneas (como \emph{Scikit-learn}, \emph{Auto-Sklearn} e \emph{AutoKeras}) e um sistema de ajuda interativa com cerca de 350 termos alinhados ao \emph{Wikidata}~\cite{humm2026industry}. Para privilegiar simplicidade operacional e desempenho de consulta (inferior a 100\,ms), adota uma modelagem leve em RDF/RDFS, SKOS e SHACL/SPARQL composta por cerca de 10 classes organizadas nos módulos \emph{ML concepts} e \emph{ML implementations}, com aproximadamente 700 indivíduos e 5.000 triplas RDF, obtendo F1-score de 0,83 em avaliação terminológica (precisão de 1,00 e revocação de 0,71, caindo para 0,38 na classe de áreas de ML pela omissão inicial de paradigmas como aprendizado semi-supervisionado, auto-supervisionado e por transferência)~\cite{humm2026industry}.
+Desenvolvida por Humm~\cite{humm2026industry} ao longo de mais de cinco anos com a colaboração de mais de 15 engenheiros do conhecimento, a \textbf{ML Ontology} tem como foco central a prontidão industrial (\emph{industry-readiness}), atuando como espinha dorsal informacional da plataforma de ciência de dados e \emph{Meta-AutoML} denominada OMA-ML.
+O artefato sustenta dois casos de uso principais: um assistente de configuração de treinamento capaz de harmonizar parâmetros entre bibliotecas e soluções heterogêneas (como \emph{Scikit-learn}, \emph{Auto-Sklearn} e \emph{AutoKeras}) e um sistema de ajuda interativa com cerca de 350 termos alinhados ao \emph{Wikidata}~\cite{humm2026industry}.
+Para privilegiar simplicidade operacional e desempenho de consulta (inferior a 100\,ms), adota uma modelagem leve em RDF/RDFS, SKOS e SHACL/SPARQL composta por cerca de 10 classes organizadas nos módulos \emph{ML concepts} e \emph{ML implementations}, com aproximadamente 700 indivíduos e 5.000 triplas RDF, obtendo F1-score de 0,83 em avaliação terminológica (precisão de 1,00 e revocação de 0,71, caindo para 0,38 na classe de áreas de ML pela omissão inicial de paradigmas como aprendizado semi-supervisionado, auto-supervisionado e por transferência)~\cite{humm2026industry}.
 
 \subsection{2.3. Ontologia para Predição de Diabetes com Machine Learning (El Massari et al.)}
 
-El~Massari et al.~\cite{elmassari2022diabetes} apresentam uma ontologia aplicada ao diagnóstico clínico de diabetes que combina seis algoritmos clássicos de classificação supervisionada (\emph{SVM}, \emph{KNN}, \emph{ANN}, \emph{Naive Bayes}, Regressão Logística e Árvore de Decisão) com raciocínio ontológico em OWL e regras SWRL sobre o conjunto \emph{Pima Indians Diabetes Database} (768 instâncias). No Protégé, os autores modelam classes de domínio clínico (\onto{Patient}, \onto{Diagnostic}, \onto{PatientEvaluationMetrics} com \onto{TP}, \onto{TN}, \onto{FP} e \onto{FN}), importam os registros via plugin \emph{Cellfie} e convertem as regras de decisão induzidas por Árvore de Decisão no Weka em regras lógicas SWRL (\emph{SWRLTab}) processadas pelo raciocinador \emph{Pellet}. A contribuição central reside em demonstrar que o classificador ontológico interpretável atinge acurácia superior (77,5\% em validação cruzada de 10 pastas) e alta precisão (81,2\%) frente aos classificadores isolados avaliados por \onto{Accuracy}, \onto{Precision}, \onto{Recall}, \onto{F-Measure} e \onto{ROC\_AUC}~\cite{elmassari2022diabetes}.
+El~Massari et al.~\cite{elmassari2022diabetes} apresentam uma ontologia aplicada ao diagnóstico clínico de diabetes que combina seis algoritmos clássicos de classificação supervisionada (\emph{SVM}, \emph{KNN}, \emph{ANN}, \emph{Naive Bayes}, Regressão Logística e Árvore de Decisão) com raciocínio ontológico em OWL e regras SWRL sobre o conjunto \emph{Pima Indians Diabetes Database} (768 instâncias).
+No Protégé, os autores modelam classes de domínio clínico (\onto{Patient}, \onto{Diagnostic}, \onto{PatientEvaluationMetrics} com \onto{TP}, \onto{TN}, \onto{FP} e \onto{FN}), importam os registros via plugin \emph{Cellfie} e convertem as regras de decisão induzidas por Árvore de Decisão no Weka em regras lógicas SWRL (\emph{SWRLTab}) processadas pelo raciocinador \emph{Pellet}.
+A contribuição central reside em demonstrar que o classificador ontológico interpretável atinge acurácia superior (77,5\% em validação cruzada de 10 pastas) e alta precisão (81,2\%) frente aos classificadores isolados avaliados por \onto{Accuracy}, \onto{Precision}, \onto{Recall}, \onto{F-Measure} e \onto{ROC\_AUC}~\cite{elmassari2022diabetes}.
 
 \subsection{2.4. ML-Schema e Ontologias de Fluxos Experimentais (Publio et al.)}
 
-Proposto por Publio et al.~\cite{publio2018mlschema} no âmbito do \emph{W3C Machine Learning Schema Community Group}, o \textbf{ML-Schema} é um esquema ontológico canônico composto por aproximadamente 25 classes de alto nível e projetado para padronizar a representação e o intercâmbio de metadados sobre experimentos de Aprendizado de Máquina, mitigando problemas de interoperabilidade e reprodutibilidade entre repositórios como o \emph{OpenML}. Suas classes nucleares concentram-se na rastreabilidade do ciclo experimental --- incluindo \onto{Study}, \onto{Experiment}, \onto{Run}, \onto{Algorithm}, \onto{Implementation}, \onto{HyperParameter}, \onto{Data}, \onto{Dataset}, \onto{Task}, \onto{Model}, \onto{ModelEvaluation} e \onto{EvaluationMeasure} --- além de fornecer mapeamentos diretos para ontologias e vocabulários precedentes de mineração de dados: \textbf{OntoDM-core} (alinhada a OBI/BFO em três camadas de especificação, implementação e aplicação), \textbf{DMOP} (focada em meta-mineração e otimização em ``caixa de vidro'' de \emph{workflows}), \textbf{Exposé} e o vocabulário leve \textbf{MEX}~\cite{publio2018mlschema}.
+Proposto por Publio et al.~\cite{publio2018mlschema} no âmbito do \emph{W3C Machine Learning Schema Community Group}, o \textbf{ML-Schema} é um esquema ontológico canônico composto por aproximadamente 25 classes de alto nível e projetado para padronizar a representação e o intercâmbio de metadados sobre experimentos de Aprendizado de Máquina, mitigando problemas de interoperabilidade e reprodutibilidade entre repositórios como o \emph{OpenML}.
+Suas classes nucleares concentram-se na rastreabilidade do ciclo experimental --- incluindo \onto{Study}, \onto{Experiment}, \onto{Run}, \onto{Algorithm}, \onto{Implementation}, \onto{HyperParameter}, \onto{Data}, \onto{Dataset}, \onto{Task}, \onto{Model}, \onto{ModelEvaluation} e \onto{EvaluationMeasure} --- além de fornecer mapeamentos diretos para ontologias e vocabulários precedentes de mineração de dados: \textbf{OntoDM-core} (alinhada a OBI/BFO em três camadas de especificação, implementação e aplicação), \textbf{DMOP} (focada em meta-mineração e otimização em ``caixa de vidro'' de \emph{workflows}), \textbf{Exposé} e o vocabulário leve \textbf{MEX}~\cite{publio2018mlschema}.
 
 \subsection{2.5. Lacuna Científica}
 
-Embora os trabalhos relacionados ofereçam contribuições consolidadas, persistem lacunas relevantes para a representação conceitual e didático-científica do Aprendizado de Máquina: (i) a \textbf{MLOnto}~\cite{braga2020mlonto} não dispõe de superclasses nem restrições dedicadas a fundamentos matemáticos ou métricas de avaliação, acopla algoritmos diretamente sob paradigmas de aprendizado e omite abordagens contemporâneas como \emph{Self-Supervised Learning}~\cite{liu2023self} e \emph{Transfer Learning}~\cite{zhuang2021transfer}; (ii) a \textbf{ML Ontology} de Humm~\cite{humm2026industry} prioriza a interoperabilidade leve em RDFS/SKOS voltada à parametrização de bibliotecas e \emph{AutoML}, abdicando da axiomatização em OWL~2~DL sobre teorias matemáticas e apresentando baixa revocação em paradigmas de aprendizado; (iii) o modelo de \textbf{El~Massari et al.}~\cite{elmassari2022diabetes} formaliza entidades clínicas de pacientes para inferência diagnóstica específica via SWRL, não constituindo uma ontologia conceitual sobre modelos de ML; e (iv) o \textbf{ML-Schema} e as ontologias mapeadas por Publio et al.~\cite{publio2018mlschema} privilegiam o registro de execuções experimentais e a otimização de fluxos de mineração de dados, sem constituir um mapa conceitual enxuto orientado à aprendizagem. A \textbf{OntoML-Mod} preenche essa lacuna ao formalizar em OWL~2~DL uma ontologia densamente axiomatizada e validada bibliograficamente que atua como guia estruturado de estudo, vinculando famílias algorítmicas contemporâneas aos seus fundamentos matemáticos, paradigmas de supervisão, métricas, propriedades operacionais e aplicações.
+Embora os trabalhos relacionados ofereçam contribuições consolidadas, persistem lacunas relevantes para a representação conceitual e didático-científica do Aprendizado de Máquina: (i) a \textbf{MLOnto}~\cite{braga2020mlonto} não dispõe de superclasses nem restrições dedicadas a fundamentos matemáticos ou métricas de avaliação, acopla algoritmos diretamente sob paradigmas de aprendizado e omite abordagens contemporâneas como \emph{Self-Supervised Learning}~\cite{liu2023self} e \emph{Transfer Learning}~\cite{zhuang2021transfer}; (ii) a \textbf{ML Ontology} de Humm~\cite{humm2026industry} prioriza a interoperabilidade leve em RDFS/SKOS voltada à parametrização de bibliotecas e \emph{AutoML}, abdicando da axiomatização em OWL~2~DL sobre teorias matemáticas e apresentando baixa revocação em paradigmas de aprendizado; (iii) o modelo de \textbf{El~Massari et al.}~\cite{elmassari2022diabetes} formaliza entidades clínicas de pacientes para inferência diagnóstica específica via SWRL, não constituindo uma ontologia conceitual sobre modelos de ML; e (iv) o \textbf{ML-Schema} e as ontologias mapeadas por Publio et al.~\cite{publio2018mlschema} privilegiam o registro de execuções experimentais e a otimização de fluxos de mineração de dados, sem constituir um mapa conceitual enxuto orientado à aprendizagem.
+A \textbf{OntoML-Mod} preenche essa lacuna ao formalizar em OWL~2~DL uma ontologia densamente axiomatizada e validada bibliograficamente que atua como guia estruturado de estudo, vinculando famílias algorítmicas contemporâneas aos seus fundamentos matemáticos, paradigmas de supervisão, métricas, propriedades operacionais e aplicações.
 
 % ==============================================================================
 \section{3. MÉTODOS}
@@ -119,7 +166,10 @@ Embora os trabalhos relacionados ofereçam contribuições consolidadas, persist
 
 \subsection{3.1. Planejamento e Escopo}
 
-A construção da \textbf{OntoML-Mod} fundamentou-se na metodologia \textbf{Methontology}~\cite{fernandez1997methontology}, amplamente adotada na Engenharia Ontológica por estruturar o ciclo de vida por protótipos evolutivos através das atividades de especificação, aquisição de conhecimento, conceitualização, formalização, implementação, avaliação e documentação. Dessa forma, a aplicação da Methontology proporcionou maior rigor metodológico e semântico durante a construção da ontologia. Diferentemente de ontologias exaustivas de infraestrutura, o escopo foi planejado para modelar os tipos de algoritmos de ML em nível conceitual e estrutural, conectando-os às suas aplicações práticas, métricas e bases matemáticas. Para assegurar evolução controlada e rastreabilidade bibliográfica estrita ao longo do desenvolvimento no Protégé, a equipe estabeleceu e executou o seguinte \emph{pipeline} geral iterativo em quatro etapas:
+A construção da \textbf{OntoML-Mod} fundamentou-se na metodologia \textbf{Methontology}~\cite{fernandez1997methontology}, amplamente adotada na Engenharia Ontológica por estruturar o ciclo de vida por protótipos evolutivos através das atividades de especificação, aquisição de conhecimento, conceitualização, formalização, implementação, avaliação e documentação.
+Dessa forma, a aplicação da Methontology proporcionou maior rigor metodológico e semântico durante a construção da ontologia.
+Diferentemente de ontologias exaustivas de infraestrutura, o escopo foi planejado para modelar os tipos de algoritmos de ML em nível conceitual e estrutural, conectando-os às suas aplicações práticas, métricas e bases matemáticas.
+Para assegurar evolução controlada e rastreabilidade bibliográfica estrita ao longo do desenvolvimento no Protégé, a equipe estabeleceu e executou o seguinte \emph{pipeline} geral iterativo em quatro etapas:
 \begin{enumerate}[leftmargin=*,nosep]
   \item \textbf{Escolher e focar em uma subclasse de algoritmos:} delimitação modular da subárvore-alvo a cada ciclo evolutivo (Ciclo~1 sobre \onto{MLTypes} e \onto{ClusteringAlgorithms}; Ciclo~2 sobre propriedades operacionais e a subárvore \onto{TreeBased}; e Ciclo~3 sobre a subárvore \onto{ArtificialNeuralNetwork}, abrangendo arquiteturas rasas, profundas e autocodificadores);
   \item \textbf{Pesquisar artigos científicos que embasarão os assuntos matemáticos, aplicações, etc.:} seleção criteriosa de obras seminais e revisões sistemáticas para validar cada classe, restrição matemática, métrica e domínio de aplicação, podando conceitos sem respaldo nas fontes selecionadas;
@@ -129,33 +179,49 @@ A construção da \textbf{OntoML-Mod} fundamentou-se na metodologia \textbf{Meth
 
 \subsection{3.2. Aquisição do Conhecimento}
 
-A aquisição do conhecimento ocorreu de forma contínua ao longo dos três ciclos do \emph{pipeline} e baseou-se em artigos científicos revisados por pares e obras clássicas extraídos predominantemente do \textbf{Google Scholar}, além da análise estrutural das ontologias correlatas~\cite{publio2018mlschema,braga2020mlonto,elmassari2022diabetes,humm2026industry}. Para fundamentar a divisão de \onto{MLTypes} em paradigmas disjuntos no Ciclo~1, utilizaram-se três artigos-base: Sarker~\cite{sarker2021ml}, Zhuang et al.~\cite{zhuang2021transfer} e Liu et al.~\cite{liu2023self}. Para a subárvore \onto{ClusteringAlgorithms} e suas propriedades de dados intrínsecas, o conhecimento foi extraído de quatro revisões e artigos de referência --- Nagpal, Jatain e Gaur~\cite{nagpal2013review}, Yin et al.~\cite{yin2026rapid}, de~Carvalho et al.~\cite{decarvalho2018gaussian} e Simões e de~Carvalho~\cite{simoes2023gaussian} --- complementados pelas fontes primárias de Gibson, Kleinberg e Raghavan~\cite{gibson1998clustering} para \onto{STIRR} e de Dhillon e Modha~\cite{dhillon2001concept} para \onto{SphericalKMeans}. No Ciclo~2, dedicado aos algoritmos baseados em árvores (\onto{TreeBased}), selecionaram-se seis novas obras de alta densidade conceitual e tradição teórica --- Breiman et al.~\cite{breiman1984cart} (\onto{CART}), Quinlan~\cite{quinlan1993c45} (\onto{ID3} e \onto{C4\_5}), Freund e Schapire~\cite{freund1997decision} (\onto{AdaBoost}), Breiman~\cite{breiman2001random} (\onto{RandomForest}), Geurts, Ernst e Wehenkel~\cite{geurts2006extremely} (\onto{ExtraTrees}) e Bentéjac, Csörgő e Martínez-Muñoz~\cite{bentejac2021comparative} (\onto{GradientBoostingMachine}, \onto{ExtremeGB}, \onto{LightGBMachine} e \onto{CategoricalBoosting}) --- somadas a Sarker~\cite{sarker2021ml} e El~Massari et al.~\cite{elmassari2022diabetes}.
+A aquisição do conhecimento ocorreu de forma contínua ao longo dos três ciclos do \emph{pipeline} e baseou-se em artigos científicos revisados por pares e obras clássicas extraídos predominantemente do \textbf{Google Scholar}, além da análise estrutural das ontologias correlatas~\cite{publio2018mlschema,braga2020mlonto,elmassari2022diabetes,humm2026industry}.
+Para fundamentar a divisão de \onto{MLTypes} em paradigmas disjuntos no Ciclo~1, utilizaram-se três artigos-base: Sarker~\cite{sarker2021ml}, Zhuang et al.~\cite{zhuang2021transfer} e Liu et al.~\cite{liu2023self}.
+Para a subárvore \onto{ClusteringAlgorithms} e suas propriedades de dados intrínsecas, o conhecimento foi extraído de quatro revisões e artigos de referência --- Nagpal, Jatain e Gaur~\cite{nagpal2013review}, Yin et al.~\cite{yin2026rapid}, de~Carvalho et al.~\cite{decarvalho2018gaussian} e Simões e de~Carvalho~\cite{simoes2023gaussian} --- complementados pelas fontes primárias de Gibson, Kleinberg e Raghavan~\cite{gibson1998clustering} para \onto{STIRR} e de Dhillon e Modha~\cite{dhillon2001concept} para \onto{SphericalKMeans}.
+No Ciclo~2, dedicado aos algoritmos baseados em árvores (\onto{TreeBased}), selecionaram-se seis novas obras de alta densidade conceitual e tradição teórica --- Breiman et al.~\cite{breiman1984cart} (\onto{CART}), Quinlan~\cite{quinlan1993c45} (\onto{ID3} e \onto{C4\_5}), Freund e Schapire~\cite{freund1997decision} (\onto{AdaBoost}), Breiman~\cite{breiman2001random} (\onto{RandomForest}), Geurts, Ernst e Wehenkel~\cite{geurts2006extremely} (\onto{ExtraTrees}) e Bentéjac, Csörgő e Martínez-Muñoz~\cite{bentejac2021comparative} (\onto{GradientBoostingMachine}, \onto{ExtremeGB}, \onto{LightGBMachine} e \onto{CategoricalBoosting}) --- somadas a Sarker~\cite{sarker2021ml} e El~Massari et al.~\cite{elmassari2022diabetes}.
 
-No Ciclo~3, voltado à consolidação completa da subárvore de redes neurais artificiais (\onto{ArtificialNeuralNetwork}) e à expansão correspondente dos fundamentos matemáticos, métricas e aplicações, incorporaram-se seis referências científicas centrais da literatura de aprendizado profundo e conexionista. A base conceitual geral --- abrangendo redes \emph{feedforward} multicamadas, retropropagação, arquiteturas convolucionais, recorrentes, generativas e autocodificadores regularizados --- apoiou-se na obra de referência de Goodfellow, Bengio e Courville~\cite{goodfellow2016deep}, complementada por Srivastava et al.~\cite{srivastava2014dropout} para a regularização estocástica por \emph{dropout} e por Kohonen~\cite{kohonen1982self} para a formação auto-organizável de mapas topológicos (\onto{Self-OrganizingMap}). Para a formulação variacional e inferência probabilística de autocodificadores (\onto{VariationalAE}), empregou-se o trabalho de Kingma e Welling~\cite{kingma2014vae}. Por fim, arquiteturas baseadas em mecanismos de atenção (\onto{Transformers}) e em funções \emph{spline} aprendíveis (\onto{Kolmogorov-ArnoldNet}) foram embasadas em Vaswani et al.~\cite{vaswani2017attention} e Liu et al.~\cite{liu2024kan}.
+No Ciclo~3, voltado à consolidação completa da subárvore de redes neurais artificiais (\onto{ArtificialNeuralNetwork}) e à expansão correspondente dos fundamentos matemáticos, métricas e aplicações, incorporaram-se seis referências científicas centrais da literatura de aprendizado profundo e conexionista.
+A base conceitual geral --- abrangendo redes \emph{feedforward} multicamadas, retropropagação, arquiteturas convolucionais, recorrentes, generativas e autocodificadores regularizados --- apoiou-se na obra de referência de Goodfellow, Bengio e Courville~\cite{goodfellow2016deep}, complementada por Srivastava et al.~\cite{srivastava2014dropout} para a regularização estocástica por \emph{dropout} e por Kohonen~\cite{kohonen1982self} para a formação auto-organizável de mapas topológicos (\onto{Self-OrganizingMap}).
+Para a formulação variacional e inferência probabilística de autocodificadores (\onto{VariationalAE}), empregou-se o trabalho de Kingma e Welling~\cite{kingma2014vae}.
+Por fim, arquiteturas baseadas em mecanismos de atenção (\onto{Transformers}) e em funções \emph{spline} aprendíveis (\onto{Kolmogorov-ArnoldNet}) foram embasadas em Vaswani et al.~\cite{vaswani2017attention} e Liu et al.~\cite{liu2024kan}.
 
 \subsection{3.3. Conceitualização}
 
-Na etapa de conceitualização, adotou-se uma estratégia \emph{middle-out}~\cite{fernandez1997methontology}, partindo dos conceitos centrais mais representativos do aprendizado de máquina para consolidar cinco superclasses de topo mutuamente disjuntas: \onto{Algorithms}, \onto{MLTypes}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics} e \onto{Applications}. A partir desse núcleo, realizou-se simultaneamente a generalização para os termos mais abrangentes e a especialização em subfamílias conceituais, construindo o glossário controlled do domínio e os diagramas conceituais de relacionamento.
+Na etapa de conceitualização, adotou-se uma estratégia \emph{middle-out}~\cite{fernandez1997methontology}, partindo dos conceitos centrais mais representativos do aprendizado de máquina para consolidar cinco superclasses de topo mutuamente disjuntas: \onto{Algorithms}, \onto{MLTypes}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics} e \onto{Applications}.
+A partir desse núcleo, realizou-se simultaneamente a generalização para os termos mais abrangentes e a especialização em subfamílias conceituais, construindo o glossário controlado do domínio e os diagramas conceituais de relacionamento.
 
-Sob essa perspectiva, os algoritmos foram organizados separando-se sua identidade arquitetural do paradigma de aprendizado empregado, permitindo que métodos híbridos ou de fronteira se associem a múltiplos paradigmas de forma consistente. As famílias algorítmicas estruturaram-se conceitualmente em três grandes blocos evolutivos: técnicas de agrupamento (cobrindo abordagens por partição, hierarquia, densidade, grade, dados categóricos, modelos probabilísticos, agrupamento profundo e aprendizado semi-supervisionado)~\cite{nagpal2013review,decarvalho2018gaussian,simoes2023gaussian,yin2026rapid}, algoritmos baseados em árvores (distinguindo modelos individuais de estratégias paralelas e sequenciais em comitê)~\cite{breiman1984cart,quinlan1993c45,freund1997decision,breiman2001random,geurts2006extremely,bentejac2021comparative} e redes neurais artificiais (diferenciando modelos clássicos e profundos, mapas auto-organizáveis, arquiteturas convolucionais, recorrentes, generativas, baseadas em atenção, fundamentadas em \emph{splines} e autocodificadores)~\cite{goodfellow2016deep,kohonen1982self,srivastava2014dropout,kingma2014vae,vaswani2017attention,liu2024kan}. Paralelamente, organizaram-se as bases matemáticas em áreas clássicas (como cálculo, álgebra linear, otimização, probabilidade, teoria da informação, processamento de sinais e regularização), as métricas conforme a dependência de gabarito e três atributos operacionais referentes à exigência prévia do número de grupos, à robustez a ruído ou valores atípicos e ao sentido de otimização dos indicadores.
+Sob essa perspectiva, os algoritmos foram organizados separando-se sua identidade arquitetural do paradigma de aprendizado empregado, permitindo que métodos híbridos ou de fronteira se associem a múltiplos paradigmas de forma consistente.
+As famílias algorítmicas estruturaram-se conceitualmente em três grandes blocos evolutivos: técnicas de agrupamento (cobrindo abordagens por partição, hierarquia, densidade, grade, dados categóricos, modelos probabilísticos, agrupamento profundo e aprendizado semi-supervisionado)~\cite{nagpal2013review,decarvalho2018gaussian,simoes2023gaussian,yin2026rapid}, algoritmos baseados em árvores (distinguindo modelos individuais de estratégias paralelas e sequenciais em comitê)~\cite{breiman1984cart,quinlan1993c45,freund1997decision,breiman2001random,geurts2006extremely,bentejac2021comparative} e redes neurais artificiais (diferenciando modelos clássicos e profundos, mapas auto-organizáveis, arquiteturas convolucionais, recorrentes, generativas, baseadas em atenção, fundamentadas em \emph{splines} e autocodificadores)~\cite{goodfellow2016deep,kohonen1982self,srivastava2014dropout,kingma2014vae,vaswani2017attention,liu2024kan}.
+Paralelamente, organizaram-se as bases matemáticas em áreas clássicas (como cálculo, álgebra linear, otimização, probabilidade, teoria da informação, processamento de sinais e regularização), as métricas conforme a dependência de gabarito e três atributos operacionais referentes à exigência prévia do número de grupos, à robustez a ruído ou valores atípicos e ao sentido de otimização dos indicadores.
 
 \subsection{3.4. Formalização}
 
-Na etapa de formalização, o modelo conceitual foi convertido em uma representação formal computacional baseada na linguagem ontológica padrão da Web Semântica e fundamentada em Lógicas Descritivas decidíveis. As relações taxonômicas foram especificadas por hierarquias estritas de generalização e especialização, complementadas por axiomas explícitos de disjunção entre ramos semanticamente excludentes, preservando a herança múltipla exclusivamente nos casos de modelos híbridos ou conceitos matemáticos transversais.
+Na etapa de formalização, o modelo conceitual foi convertido em uma representação formal computacional baseada na linguagem ontológica padrão da Web Semântica e fundamentada em Lógicas Descritivas decidíveis.
+As relações taxonômicas foram especificadas por hierarquias estritas de generalização e especialização, complementadas por axiomas explícitos de disjunção entre ramos semanticamente excludentes, preservando a herança múltipla exclusivamente nos casos de modelos híbridos ou conceitos matemáticos transversais.
 
-As conexões interdomínio foram formalizadas mediante propriedades de objeto dotadas de restrições explícitas de domínio, contradomínio, relações inversas, assimetria e irreflexividade. De modo complementar, as características operacionais dos algoritmos e das métricas foram codificadas por meio de propriedades de dados funcionais associadas a valores booleanos e a domínios enumerados controlados. As definições conceituais foram enriquecidas com restrições existenciais, restrições de valor e axiomas de equivalência definidos ao longo dos ciclos evolutivos --- incluindo a caracterização formal de processos baseados em cálculo multivariável e otimização por gradiente --- além da adoção de dualidade entre classes e instâncias para viabilizar consultas analíticas uniformes entre o nível terminológico e o nível assertivo.
+As conexões interdomínio foram formalizadas mediante propriedades de objeto dotadas de restrições explícitas de domínio, contradomínio, relações inversas, assimetria e irreflexividade.
+De modo complementar, as características operacionais dos algoritmos e das métricas foram codificadas por meio de propriedades de dados funcionais associadas a valores booleanos e a domínios enumerados controlados.
+As definições conceituais foram enriquecidas com restrições existenciais, restrições de valor e axiomas de equivalência definidos ao longo dos ciclos evolutivos --- incluindo a caracterização formal de processos baseados em cálculo multivariável e otimização por gradiente --- além da adoção de dualidade entre classes e instâncias para viabilizar consultas analíticas uniformes entre o nível terminológico e o nível assertivo.
 
 \subsection{3.5. Implementação}
 
-A implementação computacional da ontologia foi executada no editor \textbf{Protégé}, permitindo estruturar classes, subclasses, propriedades de objeto, propriedades de dados, restrições semânticas, axiomas de disjunção e indivíduos representativos de algoritmos, fundamentos matemáticos, métricas e aplicações práticas. Todo o vocabulário foi enriquecido com rótulos bilíngues, comentários descritivos e anotações de proveniência bibliográfica visando à rastreabilidade científica e à transparência semântica.
+A implementação computacional da ontologia foi executada no editor \textbf{Protégé}, permitindo estruturar classes, subclasses, propriedades de objeto, propriedades de dados, restrições semânticas, axiomas de disjunção e indivíduos representativos de algoritmos, fundamentos matemáticos, métricas e aplicações práticas.
+Todo o vocabulário foi enriquecido com comentários descritivos e anotações de proveniência bibliográfica visando à rastreabilidade científica e à transparência semântica.
 
-O artefato resultante foi serializado em arquivo no formato padrão RDF/Turtle, consolidando as extensões incrementais dos sucessivos ciclos evolutivos. Durante o processo de codificação, promoveu-se a verificação contínua da integridade estrutural e da ausência de duplicações conceituais, assegurando conformidade com as convenções de modelagem, coesão modular entre os diferentes ramos temáticos e prontidão para inferência automática e recuperação via consultas semânticas.
+O artefato resultante foi serializado em formato padrão RDF/Turtle, consolidando as extensões incrementais dos sucessivos ciclos evolutivos.
+Durante o processo de codificação, promoveu-se a verificação contínua da integridade estrutural e da ausência de duplicações conceituais, assegurando conformidade com as convenções de modelagem, coesão modular entre os diferentes ramos temáticos e prontidão para inferência automática e recuperação via consultas semânticas.
 
 \subsection{3.6. Validação e Questões de Competência (CQs)}
 
-A validação da ontologia combinou a verificação de consistência lógica com a avaliação funcional orientada a \textbf{Questões de Competência (CQs)}, seguindo práticas consolidadas na engenharia de ontologias~\cite{bezerra2013evaluating,potoniec2020dataset}. No plano lógico-estrutural, a consistência taxonômica, a satisfatibilidade de todas as 213 classes e a coerência dos indivíduos sob herança múltipla foram avaliadas visando ao uso do raciocinador \textbf{HermiT} no Protégé, verificando-se ausência de classes insatisfatíveis, ausência de conflitos nas propriedades de domínio, contradomínio, inversibilidade, assimetria e irreflexividade, bem como plena concordância entre as restrições conceituais e os atributos operacionais preenchidos nas instâncias.
+A validação da ontologia combinou a verificação de consistência lógica com a avaliação funcional orientada a \textbf{Questões de Competência (CQs)}, seguindo práticas consolidadas na engenharia de ontologias~\cite{bezerra2013evaluating,potoniec2020dataset}.
+No plano lógico-estrutural, a consistência taxonômica, a satisfatibilidade de todas as 213 classes e a coerência dos indivíduos sob herança múltipla foram avaliadas visando ao uso do raciocinador \textbf{HermiT} no Protégé, verificando-se ausência de classes insatisfatíveis, ausência de conflitos nas propriedades de domínio, contradomínio, inversibilidade, assimetria e irreflexividade, bem como plena concordância entre as restrições conceituais e os atributos operacionais preenchidos nas instâncias.
 
-No plano funcional, definiram-se dez Questões de Competência (\textbf{CQ~1} a \textbf{CQ~10}) que atravessam os três ciclos de desenvolvimento, avaliando desde características matemáticas e paradigmas de aprendizado até o uso de atributos booleanos, sentidos ótimos de métricas e aplicabilidade prática. Todas as dez questões foram traduzidas em consultas \textbf{SPARQL} consolidadas no arquivo \texttt{SPARQL\_Consultas.txt}, cujas perguntas e respostas esperadas encontram-se sintetizadas na Tabela~\ref{tab:cqs}.
+No plano funcional, definiram-se dez Questões de Competência (\textbf{CQ~1} a \textbf{CQ~10}) que atravessam os três ciclos de desenvolvimento, avaliando desde características matemáticas e paradigmas de aprendizado até o uso de atributos booleanos, sentidos ótimos de métricas e aplicabilidade prática.
+Todas as dez questões foram traduzidas em consultas \textbf{SPARQL} consolidadas no arquivo \texttt{SPARQL\_Consultas.txt}, cujas perguntas e respostas esperadas encontram-se sintetizadas na Tabela~\ref{tab:cqs}.
 
 \begin{table}[htbp]
 \centering
@@ -167,23 +233,23 @@ No plano funcional, definiram-se dez Questões de Competência (\textbf{CQ~1} a 
 \toprule
 \textbf{CQ} & \textbf{Pergunta de Competência} & \textbf{Resposta Esperada} \\
 \midrule
-\textbf{CQ 1} & Quais algoritmos de redes neurais artificiais e de agrupamento profundo utilizam simultaneamente regra da cadeia e descida do gradiente? & Lista de 16 algoritmos: ContractiveAE; Contrastive; ConvolutionalNN; DEC; DenoisingAE; GenerativeAdversarialNet; Kolmogorov-ArnoldNet; LongShort-TermMemoryNet; MultiLayerPerceptron; OverCompleteAE; SparseAE; StackedAE; Transformers; UnderCompleteAE; VaDE; VariationalAE. \\
+\textbf{CQ 1} & Quais algoritmos de redes neurais artificiais e de agrupamento profundo utilizam simultaneamente regra da cadeia e descida do gradiente? & Lista de 19 algoritmos: ContractiveAE; Contrastive; ConvolutionalNN; DCEC; DCN; DEC; DenoisingAE; GenerativeAdversarialNet; IDEC; Kolmogorov-ArnoldNet; LongShort-TermMemoryNet; MultiLayerPerceptron; OverCompleteAE; SparseAE; StackedAE; Transformers; UnderCompleteAE; VaDE; VariationalAE. \\
 \addlinespace[3pt]
-\textbf{CQ 2} & Quais são os fundamentos matemáticos mais utilizados pelos algoritmos de aprendizado de máquina, em ordem decrescente? & Espera-se uma lista em ordem decrescente dos 44 fundamentos matemáticos por frequência de uso, liderada por PartialDerivatives (31), OptimizationTheories (22), GradientDescent (21), ChainRule (16) e MatrixOperations (15). \\
+\textbf{CQ 2} & Quais são os fundamentos matemáticos mais utilizados pelos algoritmos de aprendizado de máquina, em ordem decrescente? & Espera-se uma lista em ordem decrescente dos 44 fundamentos matemáticos por frequência de uso, liderada por PartialDerivatives (32), GradientDescent (25), OptimizationTheories (25), ChainRule (19) e MatrixOperations (15). \\
 \addlinespace[3pt]
-\textbf{CQ 3} & Qual é a distribuição e a predominância dos paradigmas de aprendizado entre os algoritmos? & UnsupervisedLearning (43); SupervisedLearning (16); SelfSupervisedLearning (10); TransferLearning (3); SemiSupervisedLearning (2). \\
+\textbf{CQ 3} & Qual é a distribuição e a predominância dos paradigmas de aprendizado entre os algoritmos? & UnsupervisedLearning (65); SupervisedLearning (16); SelfSupervisedLearning (10); TransferLearning (3); SemiSupervisedLearning (2). \\
 \addlinespace[3pt]
 \textbf{CQ 4} & Quais domínios de aplicação são resolvidos por algoritmos da família k-médias? & Análise de Redes; Bioinformática; Mineração de Dados; Reconhecimento de Padrões; Recuperação de Informação; Segmentação de Imagens; Segmentação de Varejo (Clientes). \\
 \addlinespace[3pt]
-\textbf{CQ 5} & Quais algoritmos empregam conceitos de entropia ou regularização por entropia? & Entropia: C4\_5; COOLCAT; ID3; KFCM\_Ew1; KFCM\_Ew2. Regularização por Entropia: KFCM\_Ew1; KFCM\_Ew2; Kolmogorov-ArnoldNet. \\
+\textbf{CQ 5} & Quais algoritmos empregam conceitos de entropia ou regularização por entropia? & Entropia: C4\_5; COOLCAT; ID3; KFCM\_Ew1; KFCM\_Ew2; Regularização por Entropia: KFCM\_Ew1; KFCM\_Ew2; Kolmogorov-ArnoldNet. \\
 \addlinespace[3pt]
-\textbf{CQ 6} & Quais algoritmos de agrupamento dispensam a definição prévia do número de grupos e lidam com ruído e valores atípicos? & BIRCH; DBSCAN; HDBSCAN; MeanShift; OPTICS; STING; WaveCluster. \\
+\textbf{CQ 6} & Quais algoritmos de agrupamento dispensam a definição prévia do número de grupos e lidam com ruído e valores atípicos? & Lista de 12 algoritmos: BIRCH; CLIQUE; DBCLASD; DBSCAN; DENCLUE; GridDBSCAN; HDBSCAN; MeanShift; OPTICS; STDBSCAN; STING; WaveCluster. \\
 \addlinespace[3pt]
 \textbf{CQ 7} & Quais métricas de avaliação devem ser maximizadas e quais devem ser minimizadas? & Espera-se uma lista das 23 métricas agrupadas por sentido: 16 para maximizar (ex.: Accuracy, F1Score, Precision, Recall, ROC\_AUC, SilhouetteScore, AdjustedRandIndex) e 7 para minimizar (DaviesBouldinIndex; ErrorOfClassification; Inertia; LogLoss; MAE; MSE; RMSE). \\
 \addlinespace[3pt]
 \textbf{CQ 8} & Quais modelos baseados em árvores combinam expansão de Taylor de segunda ordem e regularização $L_2$? & CategoricalBoosting; ExtremeGB; LightGBMachine. \\
 \addlinespace[3pt]
-\textbf{CQ 9} & Quais domínios de aplicação são resolvidos por modelos baseados em árvores e por quais algoritmos? & Espera-se a lista dos 6 domínios (Cibersegurança; Detecção de Anomalias; Detecção de Fraudes; Diagnóstico em Saúde; Mineração de Dados; Reconhecimento de Padrões) pareados aos respectivos algoritmos (CART, RandomForest, ExtremeGB, C4\_5, AdaBoost, LightGBMachine e CategoricalBoosting). \\
+\textbf{CQ 9} & Quais domínios de aplicação são resolvidos por modelos baseados em árvores e por quais algoritmos? & Espera-se a lista dos 6 domínios (Cibersegurança; Detecção de Anomalias; Detecção de Fraudes; Diagnóstico em Saúde; Mineração de Dados; Reconhecimento de Padrões) pareados aos 8 respectivos algoritmos (AdaBoost, C4\_5, CART, CategoricalBoosting, ExtremeGB, GradientBoostingMachine, LightGBMachine e RandomForest), totalizando 21 associações. \\
 \addlinespace[3pt]
 \textbf{CQ 10} & Quais domínios de aplicação são resolvidos por arquiteturas de redes neurais artificiais e por quais modelos? & Espera-se a lista dos 8 domínios (Bioinformática; Cibersegurança; Detecção de Anomalias; Diagnóstico em Saúde; Mineração de Dados; Reconhecimento de Padrões; Recuperação de Informação; Segmentação de Imagens) pareados às arquiteturas aplicáveis (como ConvolutionalNN, LongShort-TermMemoryNet, Transformers, GenerativeAdversarialNet, VariationalAE e MultiLayerPerceptron). \\
 \bottomrule
@@ -247,8 +313,194 @@ A estrutura consolidada da \textbf{OntoML-Mod} compreende \textbf{213 classes} o
   \item \textbf{5. \onto{MLTypes} (7 classes):} particiona os paradigmas em \onto{SupervisedLearning}, \onto{UnsupervisedLearning}, \onto{SemiSupervisedLearning}, \onto{SelfSupervisedLearning}, \onto{ReinforcementLearning} e \onto{TransferLearning}.
 \end{itemize}
 
-A integração semântica entre esses cinco eixos ocorre por meio de quatro pares de propriedades de objeto inversas --- \onto{usesMathematicalFoundation} e \onto{IsMathematicalUsedBy}; \onto{utilizesMLType} e \onto{isMLTypeOf}; \onto{hasEvaluationMetric} e \onto{isMetricOf}; e \onto{isUsedInApplication} e \onto{isSolvedBy} --- complementados pelas três propriedades de dados funcionais \onto{requiresClusterCountK}, \onto{handlesNoiseOutliers} e \onto{hasOptimalDirection}. Dessa forma, cada algoritmo herda o perfil de sua subárvore e acrescenta assinaturas conceituais próprias, como exemplificado por \onto{ExtremeGB} (que associa árvores com gradiente descendente à expansão de Taylor, regularização $L_1$/$L_2$ e poda) e pelas definições equivalentes introduzidas no Ciclo~3 para caracterizar famílias neurais --- distinguindo, por exemplo, \onto{Transformers} pelo uso de mecanismos de atenção, \onto{GenerativeAdversarialNet} pela otimização minimax, \onto{Kolmogorov-ArnoldNet} por funções \emph{spline} e \onto{VariationalAE} pela combinação de inferência bayesiana e divergência de Kullback-Leibler sobre autocodificadores.
+A integração semântica entre esses cinco eixos ocorre por meio de quatro pares de propriedades de objeto inversas --- \onto{usesMathematicalFoundation} e \onto{isMathematicalUsedBy}; \onto{utilizesMLType} e \onto{isMLTypeOf}; \onto{hasEvaluationMetric} e \onto{isMetricOf}; e \onto{isUsedInApplication} e \onto{isSolvedBy} --- complementados pelas três propriedades de dados funcionais \onto{requiresClusterCountK}, \onto{handlesNoiseOutliers} e \onto{hasOptimalDirection}.
+Dessa forma, cada algoritmo herda o perfil de sua subárvore e acrescenta assinaturas conceituais próprias, como exemplificado por \onto{ExtremeGB} (que associa árvores com gradiente descendente à expansão de Taylor, regularização $L_1$/$L_2$ e poda) e pelas definições equivalentes introduzidas no Ciclo~3 para caracterizar famílias neurais --- distinguindo, por exemplo, \onto{Transformers} pelo uso de mecanismos de atenção, \onto{GenerativeAdversarialNet} pela otimização minimax, \onto{Kolmogorov-ArnoldNet} por funções \emph{spline} e \onto{VariationalAE} pela combinação de inferência bayesiana e divergência de Kullback-Leibler sobre autocodificadores.
 }
+
+% ==============================================================================
+\section{4. RESULTADOS}
+% ==============================================================================
+
+Para evidenciar o alcance representacional e inferencial da \textbf{OntoML-Mod}, esta seção estrutura-se em duas frentes complementares: (i) caracterização quantitativa da base consolidada, exemplificação dos axiomas formais em Lógica Descritiva e sintaxe de Manchester e análise das inferências automáticas computadas pelo raciocinador HermiT; e (ii) demonstração visual da execução das Questões de Competência no ambiente Protégé.
+
+\subsection{4.1. Aspectos de Modelagem, Axiomatização e Inferência Automática}
+
+A versão consolidada da \textbf{OntoML-Mod}, resultante da integração incremental dos Ciclos~1, 2 e~3, reúne \textbf{213 classes}, \textbf{8 propriedades de objeto}, \textbf{3 propriedades de dados funcionais}, \textbf{170 indivíduos nomeados} e \textbf{2.085 axiomas asseridos} (dos quais \textbf{1.570} correspondem a axiomas lógicos em OWL~2~DL).
+Na camada assertiva (\emph{ABox}), a modelagem adota o mecanismo de dualidade classe--indivíduo (\emph{punning} em OWL~2) para articular 159 entidades conceituais homônimas (abrangendo integralmente as classes-folha de algoritmos, fundamentos matemáticos, métricas e paradigmas de aprendizado, além de classes intermediárias de referência) às 11 instâncias nominais de domínios de aplicação (\onto{inst\_*}).
+A Tabela~\ref{tab:metricas_ontologia} sintetiza as métricas estruturais da base ontológica antes e após a execução do raciocinador \textbf{HermiT} (versão~1.4.3.456 no Protégé~5.6.9).
+
+\begin{table}[htbp]
+\centering
+\caption{Métricas estruturais e axiomáticas da OntoML-Mod (asseridas e materializadas via HermiT).}
+\label{tab:metricas_ontologia}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Elemento Ontológico / Tipo de Axioma} & \textbf{Base Asserida} & \textbf{Pós-HermiT (Materializada)} \\
+\midrule
+Superclasses de topo mutuamente disjuntas & 5 & 5 \\
+Subclasses de domínio & 208 & 208 \\
+\textbf{Total de Classes (\texttt{owl:Class})} & \textbf{213} & \textbf{213} \\
+Propriedades de Objeto (\texttt{owl:ObjectProperty} --- 4 pares inversos) & 8 & 8 \\
+Propriedades de Dados Funcionais (\texttt{owl:DatatypeProperty}) & 3 & 3 \\
+Indivíduos Nomeados (\texttt{owl:NamedIndividual}) & 170 & 170 \\
+Propriedades de Anotação (\texttt{owl:AnnotationProperty}) & 3 & 3 \\
+\midrule
+Declarações de Entidades (\texttt{Declaration}) & 394 & 394 \\
+Axiomas de Subclasse (\texttt{SubClassOf}) & 506 & 511 \\
+Axiomas de Equivalência (\texttt{EquivalentClasses}) & 12 & 12 \\
+Axiomas de Disjunção (\texttt{DisjointClasses} / \texttt{AllDisjointClasses}) & 61 & 61 \\
+Características e Escopo de Propriedades (Domínio, Contradomínio, Inversas, etc.) & 42 & 50 \\
+Asserções de Classe sobre Indivíduos (\texttt{ClassAssertion}) & 170 & 843 \\
+Asserções de Propriedade de Objeto (\texttt{ObjectPropertyAssertion}) & 654 & 1.308 \\
+Asserções de Propriedade de Dados (\texttt{DataPropertyAssertion}) & 122 & 122 \\
+Asserções de Anotação (\texttt{AnnotationAssertion}) & 121 & 121 \\
+\midrule
+\textbf{Total de Axiomas Lógicos} & \textbf{1.570} & \textbf{2.910} \\
+\textbf{Total Geral de Axiomas} & \textbf{2.085} & \textbf{3.425} \\
+Classes Insatisfatíveis (excluindo \texttt{owl:Nothing}) & --- & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ultrapassando uma organização estritamente taxonômica, a semântica formal da OntoML-Mod apoia-se na expressividade decidível das Lógicas Descritivas subjacentes à OWL~2~DL para articular restrições existenciais (\texttt{some}), restrições de valor literal ou booleano (\texttt{value}), axiomas de cobertura disjunta e classes definidas por condições necessárias e suficientes (\texttt{EquivalentTo}).
+Na sintaxe de Manchester adotada no Protégé, cada família algorítmica herda invariantes estruturais de sua superclasse e adiciona restrições discriminantes fundamentadas na literatura revisada por pares, conforme exemplificado na Tabela~\ref{tab:axiomas_manchester}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exemplos representativos de axiomas formais implementados na OntoML-Mod em sintaxe de Manchester.}
+\label{tab:axiomas_manchester}
+\footnotesize
+{\sloppy
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Classe Ontológica} & \textbf{Tipo de Axioma} & \textbf{Expressão Formal em Manchester Syntax} \\
+\midrule
+\onto{PartitionClustering} & \texttt{SubClassOf} & \texttt{ClusteringAlgorithms and (usesMathematicalFoundation some OptimizationTheories) and (utilizesMLType some UnsupervisedLearning) and (requiresClusterCountK value true)} \\
+\addlinespace[3pt]
+\onto{DensityClustering} & \texttt{SubClassOf} & \texttt{ClusteringAlgorithms and (utilizesMLType some UnsupervisedLearning) and (handlesNoiseOutliers value true) and (requiresClusterCountK value false)} \\
+\addlinespace[3pt]
+\onto{ExtremeGB} & \texttt{SubClassOf} & \texttt{TreeGradientBoosting and (usesMathematicalFoundation some TaylorExpansion) and (usesMathematicalFoundation some L1\_Reg) and (usesMathematicalFoundation some L2\_Reg) and (usesMathematicalFoundation some TreePruning)} \\
+\addlinespace[3pt]
+\onto{DeepNeuralNetwork} & \texttt{EquivalentTo} & \texttt{ArtificialNeuralNetwork and (usesMathematicalFoundation some ChainRule) and (usesMathematicalFoundation some GradientDescent) and (usesMathematicalFoundation some RegularizationTechniques)} \\
+\addlinespace[3pt]
+\onto{AutoEncoders} & \texttt{EquivalentTo} & \texttt{DeepNeuralNetwork and (hasEvaluationMetric some MSE) and (utilizesMLType some UnsupervisedLearning)} \\
+\addlinespace[3pt]
+\onto{VariationalAE} & \texttt{EquivalentTo} & \texttt{AutoEncoders and (usesMathematicalFoundation some BayesianInference) and (usesMathematicalFoundation some KullbackLeiblerDivergence)} \\
+\addlinespace[3pt]
+\onto{Transformers} & \texttt{EquivalentTo} & \texttt{DeepNeuralNetwork and (usesMathematicalFoundation some AttentionMechanism)} \\
+\addlinespace[3pt]
+\onto{Kolmogorov-ArnoldNet} & \texttt{EquivalentTo} & \texttt{DeepNeuralNetwork and (usesMathematicalFoundation some SplineFunctions)} \\
+\addlinespace[3pt]
+\onto{Accuracy} / \onto{RMSE} & \texttt{SubClassOf} & \texttt{ClassificationMetrics and (hasOptimalDirection value "maximize")} \;/\; \texttt{RegressionMetrics and (hasOptimalDirection value "minimize")} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+A execução do raciocinador \textbf{HermiT} confirmou a consistência lógica global da base e a satisfatibilidade integral das 213 classes (\textbf{zero classes insatisfatíveis}), validando simultaneamente os 61 axiomas de disjunção, as restrições funcionais de tipo de dados e os casos intencionais de herança múltipla.
+Destaca-se, nesse sentido, a modelagem cuidadosa das disjunções de alto nível: ao declarar \onto{AllDisjointClasses} sobre \onto{ClusteringAlgorithms}, \onto{TreeBased}, \onto{DeepNeuralNetwork}, \onto{MultiLayerPerceptron} e \onto{RadialBasisFunctionNet} --- em vez de impor disjunção cega diretamente sobre \onto{ArtificialNeuralNetwork} ---, a ontologia preserva rigorosamente a separação entre famílias distintas enquanto permite que \onto{Self-OrganizingMap}~\cite{kohonen1982self,nagpal2013review} seja classificada de modo consistente tanto sob \onto{ArtificialNeuralNetwork} quanto sob \onto{ModelClustering}.
+De forma análoga, a ausência de técnicas de regularização estrutural na definição básica de \onto{MultiLayerPerceptron} impede sua subsunção indevida pelo axioma \texttt{EquivalentTo} de \onto{DeepNeuralNetwork}, preservando a disjunção entre redes rasas clássicas e arquiteturas profundas regularizadas~\cite{goodfellow2016deep,srivastava2014dropout}.
+
+Sob o prisma inferencial, a materialização pelo HermiT expandiu a base de \textbf{2.085 para 3.425 axiomas (+1.340 axiomas inferidos)}, sustentando dois mecanismos essenciais para a recuperação de conhecimento:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Propagação transitiva de tipos (\texttt{+673 ClassAssertions}):} na base asserida, cada algoritmo é instanciado exclusivamente em sua classe-folha mais específica (por exemplo, \onto{KFCM\_Ew1}, \onto{ExtremeGB} ou \onto{VariationalAE}).
+O raciocinador infere automaticamente todas as pertinências às superclasses intermediárias e de topo (\onto{KMeans}, \onto{PartitionClustering}, \onto{ClusteringAlgorithms}, \onto{TreeBased}, \onto{AutoEncoders}, \onto{DeepNeuralNetwork} e \onto{ArtificialNeuralNetwork}), elevando o total de asserções de tipo de 170 para 843;
+  \item \textbf{Simetrização semântica via propriedades inversas (\texttt{+654 ObjectPropertyAssertions}):} todas as 654 ligações relacionais asseridas em uma direção --- como \onto{inst\_diagnostico\_saude} \onto{isSolvedBy} \onto{ConvolutionalNN} ou \onto{ExtremeGB} \onto{usesMathematicalFoundation} \onto{TaylorExpansion} --- têm suas contrapartes inversas (\onto{isUsedInApplication}, \onto{isMathematicalUsedBy}, \onto{isMetricOf} e \onto{isMLTypeOf}) deduzidas automaticamente pelo raciocinador, dobrando o grafo assertivo para 1.308 triplas de objeto sem redundância manual.
+\end{enumerate}
+
+O impacto prático dessas inferências comprova-se ao contrastar a execução do conjunto de consultas SPARQL das dez Questões de Competência com e sem raciocínio lógico automatizado.
+Em um motor RDF puramente sintático sem raciocinador, cinco das dez consultas --- especificamente \textbf{CQ~1}, \textbf{CQ~4}, \textbf{CQ~8}, \textbf{CQ~9} e \textbf{CQ~10}, que consultam superclasses abstratas como \onto{KMeans}, \onto{TreeBased}, \onto{DeepLearningClustering} e \onto{ArtificialNeuralNetwork} --- retornam conjunto vazio (\textbf{0 resultados}).
+Com o raciocinador \textbf{HermiT} ativo no plugin \emph{Snap SPARQL Query} do Protégé (bem como em validação cruzada no motor \emph{Apache Jena ARQ} sobre o grafo inferido materializado), todas as \textbf{10 consultas (100\%)} executam sem erros e recuperam exatamente os conjuntos esperados na Tabela~\ref{tab:cqs}: 19 algoritmos na CQ~1, 44 fundamentos matemáticos ranqueados na CQ~2, 5 paradigmas povoados na CQ~3, 7 domínios de aplicação na CQ~4, 8 associações de entropia na CQ~5, 12 algoritmos de agrupamento tolerantes a ruído sem $k$ prévio na CQ~6, 23 métricas classificadas por direção ótima na CQ~7, 3 algoritmos de \emph{gradient boosting} de segunda ordem na CQ~8, 21 pares aplicação--árvore na CQ~9 e 32 pares aplicação--rede neural na CQ~10.
+
+\subsection{4.2. Demonstração das Consultas das Questões de Competência no Protégé}
+
+As Figuras~\ref{fig:cq01} a~\ref{fig:cq10} apresentam as capturas de tela da execução das consultas SPARQL correspondentes às dez Questões de Competência (\textbf{CQ~1} a \textbf{CQ~10}) no ambiente Protégé com o raciocinador HermiT ativo.
+
+\cqprint{cq01.png}{CQ 1}{Execução da consulta SPARQL referente à \textbf{CQ~1} no Protégé com o raciocinador HermiT ativo, recuperando os 19 algoritmos de redes neurais artificiais e de agrupamento profundo que utilizam simultaneamente regra da cadeia e descida do gradiente.}{fig:cq01}
+
+\cqprint{cq02.png}{CQ 2}{Execução da consulta SPARQL referente à \textbf{CQ~2} no Protégé com o raciocinador HermiT ativo, apresentando o ranqueamento decrescente dos 44 fundamentos matemáticos mais utilizados pelos algoritmos modelados.}{fig:cq02}
+
+\cqprint{cq03.png}{CQ 3}{Execução da consulta SPARQL referente à \textbf{CQ~3} no Protégé com o raciocinador HermiT ativo, contabilizando a distribuição dos algoritmos entre os paradigmas de aprendizado (\onto{MLTypes}).}{fig:cq03}
+
+\cqprint{cq04.png}{CQ 4}{Execução da consulta SPARQL referente à \textbf{CQ~4} no Protégé com o raciocinador HermiT ativo, identificando os 7 domínios de aplicação resolvidos por algoritmos inferidos sob a família \onto{KMeans}.}{fig:cq04}
+
+\cqprint{cq05.png}{CQ 5}{Execução da consulta SPARQL referente à \textbf{CQ~5} no Protégé com o raciocinador HermiT ativo, discriminando os algoritmos fundamentados em \onto{Entropy} e em \onto{EntropyRegularization}.}{fig:cq05}
+
+\cqprint{cq06.png}{CQ 6}{Execução da consulta SPARQL referente à \textbf{CQ~6} no Protégé com o raciocinador HermiT ativo, filtrando via propriedades de dados booleanas os 12 algoritmos de agrupamento que dispensam $k$ prévio e tratam ruído e \emph{outliers}.}{fig:cq06}
+
+\cqprint{cq07.png}{CQ 7}{Execução da consulta SPARQL referente à \textbf{CQ~7} no Protégé com o raciocinador HermiT ativo, agrupando as 23 métricas de avaliação segundo a propriedade funcional \onto{hasOptimalDirection} (\texttt{maximize} vs.\ \texttt{minimize}).}{fig:cq07}
+
+\cqprint{cq08.png}{CQ 8}{Execução da consulta SPARQL referente à \textbf{CQ~8} no Protégé com o raciocinador HermiT ativo, recuperando os 3 algoritmos inferidos sob \onto{TreeBased} que combinam expansão de Taylor de segunda ordem e regularização $L_2$.}{fig:cq08}
+
+\cqprint{cq09.png}{CQ 9}{Execução da consulta SPARQL referente à \textbf{CQ~9} no Protégé com o raciocinador HermiT ativo, relacionando os 6 domínios de aplicação e os 8 algoritmos baseados em árvores (\onto{TreeBased}) que os solucionam (21 pares).}{fig:cq09}
+
+\cqprint{cq10.png}{CQ 10}{Execução da consulta SPARQL referente à \textbf{CQ~10} no Protégé com o raciocinador HermiT ativo, relacionando os 8 domínios de aplicação e as 14 arquiteturas inferidas sob \onto{ArtificialNeuralNetwork} que os solucionam (32 pares).}{fig:cq10}
+
+% ==============================================================================
+\section{5. DISCUSSÃO}
+% ==============================================================================
+
+Os resultados obtidos demonstram que a \textbf{OntoML-Mod} cumpre seu duplo propósito de atuar como especificação formal decidível em OWL~2~DL e como guia conceitual estruturado para o estudo de Aprendizado de Máquina.
+Um dos principais ganhos arquiteturais reside no desacoplamento ortogonal entre a taxonomia estrutural de \onto{Algorithms} e os paradigmas de supervisão em \onto{MLTypes}.
+Em taxonomias tradicionais que subordinam cada algoritmo a um único regime de aprendizado~\cite{braga2020mlonto}, arquiteturas contemporâneas versáteis geram ambiguidade classificatória ou duplicação de classes.
+Na OntoML-Mod, ao contrário, a propriedade \onto{utilizesMLType} permite representar sem conflitos lógicos que \onto{Transformers}~\cite{vaswani2017attention,liu2023self} atuam sob aprendizado supervisionado, auto-supervisionado e por transferência, que \onto{AutoEncoders}~\cite{goodfellow2016deep,liu2023self} articulam aprendizado não supervisionado e auto-supervisionado generativo, e que métodos como \onto{ConstrainedKMeans} e \onto{SemiSupervisedFuzzyCMeans}~\cite{yin2026rapid} introduzem supervisão fraca no interior da subárvore de agrupamento.
+
+Quanto ao escopo da superclasse \onto{Algorithms}, a delimitação nos três ramos --- \onto{ClusteringAlgorithms}, \onto{TreeBased} e \onto{ArtificialNeuralNetwork} --- reflete os pilares algorítmicos mais influentes no cenário contemporâneo de Aprendizado de Máquina, articulando descoberta não supervisionada de estruturas latentes, modelagem preditiva de alta precisão em dados tabulares e aprendizado profundo de representações~\cite{sarker2021ml,bentejac2021comparative,goodfellow2016deep,liu2023self,yin2026rapid}.
+Essa relevância torna-se evidente ao observar assimetrias reais de adoção em domínios aplicados representados na própria ontologia, como na detecção de intrusões e anomalias (\onto{Cybersecurity} e \onto{AnomalyDetection}).
+Nesse contexto contemporâneo de segurança cibernética, arquiteturas de redes neurais artificiais (como \onto{MultiLayerPerceptron}, \onto{LongShort-TermMemoryNet}, \onto{GenerativeAdversarialNet} e autocodificadores esparsos, subcompletos e variacionais) e técnicas de agrupamento baseadas em densidade (como \onto{DBSCAN} e \onto{HDBSCAN}) são amplamente empregadas para modelar fluxos sequenciais de tráfego e identificar comportamentos anômalos sem rotulagem prévia~\cite{sarker2021ml,yin2026rapid}.
+Em contrapartida, algoritmos baseados em árvores são utilizados em menor grau na detecção de intrusões, destacando-se sobretudo comitês modernos como \onto{RandomForest} e \onto{ExtremeGB}, ao passo que diversas formulações clássicas ou especializadas mantidas em \onto{TreeBased} por completude teórica e formativa --- a exemplo de \onto{ID3}, \onto{C4\_5}, \onto{AdaBoost}, \onto{ExtraTrees} e do \onto{GradientBoostingMachine} clássico --- mostram-se menos populares nesse domínio específico do que em tarefas estruturadas de mineração tabular, detecção de fraudes ou apoio ao diagnóstico clínico~\cite{sarker2021ml,bentejac2021comparative,elmassari2022diabetes}.
+
+Outro aspecto metodológico central refere-se à combinação entre axiomatização intensional na \emph{TBox} e instanciação nominal por \emph{punning} na \emph{ABox}.
+Enquanto os 12 axiomas de equivalência (\texttt{EquivalentTo}) e os 506 axiomas de subclasse explicitam a ``caixa de vidro'' matemática de cada família --- revelando, por exemplo, que a transição do \onto{GradientBoostingMachine} clássico para \onto{ExtremeGB}, \onto{LightGBMachine} e \onto{CategoricalBoosting} apoia-se na aproximação de segunda ordem por expansão de Taylor aliada à regularização $L_2$~\cite{bentejac2021comparative} (\textbf{CQ~8}), ou que \onto{PartialDerivatives}, \onto{GradientDescent} e \onto{OptimizationTheories} constituem o núcleo matemático transversal dominante (\textbf{CQ~2}) ---, a presença controlada de indivíduos homônimos viabiliza agregações estatísticas em SPARQL (\texttt{COUNT}, \texttt{GROUP BY}) que não seriam diretamente exprimíveis apenas com consultas de subsunção em \emph{DL Query}.
+De igual modo, o rigor bibliográfico orientou decisões finas de representação semântica, como a não fixação intencional de \onto{hasOptimalDirection} sobre a classe \onto{BIC}, preservando a fidelidade às duas convenções algébricas coexistentes na literatura estatística ($-2\ln L + k\ln n$ para minimização versus $\ln L - \frac{k}{2}\ln n$ para maximização).
+
+Em comparação direta com os trabalhos relacionados analisados na Seção~2, a \textbf{OntoML-Mod} ocupa um espaço complementar bem delimitado, conforme sintetizado na Tabela~\ref{tab:comparacao_trabalhos}.
+Diferentemente da \textbf{MLOnto}~\cite{braga2020mlonto}, que carece de eixos para fundamentos matemáticos e métricas de avaliação e não contempla aprendizado auto-supervisionado nem por transferência, a OntoML-Mod axiomatiza densamente ambos os eixos e valida dez questões de competência em SPARQL.
+Frente à \textbf{ML Ontology} industrial de Humm~\cite{humm2026industry}, que adota RDFS/SKOS leve para configuração de hiperparâmetros de bibliotecas com baixa revocação em paradigmas de aprendizado, a proposta privilegia a expressividade inferencial da OWL~2~DL sobre os princípios teóricos dos modelos.
+Em contraste com a ontologia clínica de \textbf{El~Massari et al.}~\cite{elmassari2022diabetes}, voltada à inferência diagnóstica sobre pacientes via regras SWRL, e com o \textbf{ML-Schema}~\cite{publio2018mlschema}, direcionado à rastreabilidade de execuções experimentais (\emph{runs}, \emph{datasets} e fluxos), a OntoML-Mod atua na camada epistêmica e formativa do domínio, conectando teorias matemáticas, propriedades operacionais, critérios de avaliação e aplicações reais.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação sintética entre a OntoML-Mod e as ontologias correlatas da literatura.}
+\label{tab:comparacao_trabalhos}
+\footnotesize
+{\sloppy
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{1.90cm}>{\raggedright\arraybackslash}p{3.18cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Iniciativa} & \textbf{Formalismo} & \textbf{Base Matemática e Métricas} & \textbf{SSL / Transfer Learning} & \textbf{Foco Principal} \\
+\midrule
+\textbf{MLOnto}~\cite{braga2020mlonto} & OWL (Protégé) & Ausentes como eixos & Não contempla & Repositório geral para agentes autônomos (SKAU) \\
+\addlinespace[3pt]
+\textbf{ML Ontology}~\cite{humm2026industry} & RDFS, SKOS, SHACL & Não axiomatiza fundamentos & Omitidos na avaliação inicial & Assistente industrial de AutoML e bibliotecas \\
+\addlinespace[3pt]
+\textbf{El Massari et al.}~\cite{elmassari2022diabetes} & OWL + SWRL & Apenas métricas clínicas de teste & Não aplicável & Apoio ao diagnóstico clínico de diabetes \\
+\addlinespace[3pt]
+\textbf{ML-Schema}~\cite{publio2018mlschema} & OWL leve / RDFS & \onto{EvaluationMeasure} sem direção ótima & Foco em tarefas de \emph{workflow} & Intercâmbio e reprodutibilidade de experimentos \\
+\addlinespace[3pt]
+\textbf{OntoML-Mod} (Proposta) & \textbf{OWL 2 DL} (HermiT + SPARQL) & \textbf{53 classes mat.\ + 31 métricas tipadas} & \textbf{Formalizados e povoados} & \textbf{Guia estruturado de estudo e inferência conceitual} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+Apesar dos resultados alcançados, o artefato apresenta limitações inerentes ao recorte iterativo dos três primeiros ciclos que orientam sua evolução contínua.
+Em primeiro lugar, a cobertura de \onto{Algorithms} concentra-se atualmente em agrupamento, modelos baseados em árvores e redes neurais artificiais, não abrangendo ainda famílias clássicas relevantes como Máquinas de Vetores de Suporte (\emph{SVM}), classificadores probabilísticos supervisionados (\emph{Naive Bayes}), métodos baseados em instâncias (\emph{KNN}), modelos lineares generalizados ou algoritmos concretos de aprendizado por reforço (embora a classe \onto{ReinforcementLearning} já esteja estruturada em \onto{MLTypes}).
+De modo semelhante, a classe \onto{ChurnPrediction} encontra-se declarada em \onto{Applications} como ponto de extensão ainda sem instância associada na \emph{ABox}.
+Em segundo lugar, o vocabulário atual adota identificadores padronizados em inglês (\emph{CamelCase}) documentados por \texttt{rdfs:comment}, carecendo ainda de rótulos multilíngues explícitos (\texttt{rdfs:label} em português e inglês).
+Por fim, a ontologia ainda não incorpora alinhamento formal a ontologias de fundamentação de topo (como BFO ou UFO/gUFO), restrições de validação de grafos fechados em SHACL nem avaliação empírica de usabilidade pedagógica junto a turmas de graduação e pós-graduação.
+
+% ==============================================================================
+\section{6. CONCLUSÃO}
+% ==============================================================================
+
+Este artigo apresentou o desenvolvimento, a formalização em OWL~2~DL e a validação da \textbf{OntoML-Mod}, uma ontologia de domínio concebida sob a metodologia \emph{Methontology} para mitigar a fragmentação conceitual do Aprendizado de Máquina e apoiar o estudo sistemático dos pressupostos teóricos que regem a escolha e a avaliação de modelos computacionais.
+Construída ao longo de três ciclos evolutivos estritamente fundamentados em literatura científica revisada por pares, a ontologia consolida 213 classes distribuídas em cinco eixos mutuamente disjuntos (\onto{Algorithms}, \onto{MathematicalFoundations}, \onto{EvaluationMetrics}, \onto{Applications} e \onto{MLTypes}), articulados por quatro pares de propriedades de objeto inversas, três propriedades de dados funcionais, 12 classes definidas por equivalência, 61 axiomas de disjunção e 170 indivíduos nomeados.
+
+A verificação automatizada com o raciocinador \textbf{HermiT} no Protégé atestou a consistência lógica integral da ontologia, a ausência de classes insatisfatíveis e a materialização de 1.340 novos axiomas inferidos (totalizando 3.425 axiomas), viabilizando a classificação hierárquica transitiva de instâncias e a simetrização automática das relações inversas entre modelos, teorias matemáticas, paradigmas, métricas e problemas práticos.
+Na validação funcional orientada a dez Questões de Competência traduzidas em consultas \textbf{SPARQL}, a OntoML-Mod respondeu com exatidão e sem erros à totalidade das indagações formuladas, demonstrando na prática como a inferência em Lógica Descritiva supera limitações de buscas puramente sintáticas.
+
+Como agenda de trabalhos futuros, preveem-se três frentes principais de extensão: (i) a execução de novos ciclos evolutivos (\emph{Ciclo~4+}) para incorporar Máquinas de Vetores de Suporte, modelos lineares e bayesianos supervisionados, métodos baseados em vizinhança e algoritmos de Aprendizado por Reforço (\emph{Q-Learning}, \emph{DQN}, \emph{PPO}) vinculados a \onto{ReinforcementLearning}, além do povoamento de \onto{ChurnPrediction}; (ii) o enriquecimento de interoperabilidade e governança semântica mediante adição de rótulos bilíngues (\texttt{rdfs:label} \texttt{@pt}/\texttt{@en}), alinhamento modular ao \emph{ML-Schema}~\cite{publio2018mlschema} e a ontologias de topo, especificação de regras estruturais em SHACL e auditoria automatizada de qualidade via \emph{OOPS!}; e (iii) o desenvolvimento de uma aplicação web educacional interativa que consuma a OntoML-Mod por consultas SPARQL, oferecendo a estudantes, professores e pesquisadores um ambiente visual navegável para exploração integrada da matemática, das métricas e das aplicações de Aprendizado de Máquina.
 
 % ==============================================================================
 % Seção 7 numerada estritamente conforme o modelo de artigo
