@@ -46,8 +46,8 @@ MLOntology:requiresClusterCountK rdf:type owl:DatatypeProperty ,
 #    Object Properties
 #################################################################
 
-###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#IsMathematicalUsedBy
-MLOntology:IsMathematicalUsedBy rdf:type owl:ObjectProperty ;
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#isMathematicalUsedBy
+MLOntology:isMathematicalUsedBy rdf:type owl:ObjectProperty ;
                                 owl:inverseOf MLOntology:usesMathematicalFoundation ;
                                 rdf:type owl:AsymmetricProperty ,
                                          owl:IrreflexiveProperty ;
@@ -3898,6 +3898,229 @@ MLOntology:WeightDecay rdf:type owl:NamedIndividual ,
                                 MLOntology:WeightDecay .
 
 
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#AverageLinkage
+MLOntology:AverageLinkage rdf:type owl:NamedIndividual ,
+                                   MLOntology:AverageLinkage ;
+                          MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ;
+                          MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                          MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                          MLOntology:handlesNoiseOutliers "false"^^xsd:boolean ;
+                          MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CACTUS
+MLOntology:CACTUS rdf:type owl:NamedIndividual ,
+                           MLOntology:CACTUS ;
+                  MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                  MLOntology:handlesNoiseOutliers "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CLARA
+MLOntology:CLARA rdf:type owl:NamedIndividual ,
+                          MLOntology:CLARA ;
+                 MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ,
+                                                       MLOntology:OptimizationTheories ;
+                 MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                 MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                 MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                 MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CLARANS
+MLOntology:CLARANS rdf:type owl:NamedIndividual ,
+                            MLOntology:CLARANS ;
+                   MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ,
+                                                         MLOntology:OptimizationTheories ;
+                   MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                   MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                   MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                   MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CLASSIT
+MLOntology:CLASSIT rdf:type owl:NamedIndividual ,
+                            MLOntology:CLASSIT ;
+                   MLOntology:usesMathematicalFoundation MLOntology:ProbabilityAndStatistics ;
+                   MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                   MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CLIQUE
+MLOntology:CLIQUE rdf:type owl:NamedIndividual ,
+                           MLOntology:CLIQUE ;
+                  MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                  MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                  MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                  MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#COBWEB
+MLOntology:COBWEB rdf:type owl:NamedIndividual ,
+                           MLOntology:COBWEB ;
+                  MLOntology:usesMathematicalFoundation MLOntology:ProbabilityAndStatistics ,
+                                                        MLOntology:ProbabilityDistributions ;
+                  MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                  MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CURE
+MLOntology:CURE rdf:type owl:NamedIndividual ,
+                         MLOntology:CURE ;
+                MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ;
+                MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                MLOntology:handlesNoiseOutliers "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#CompleteLinkage
+MLOntology:CompleteLinkage rdf:type owl:NamedIndividual ,
+                                    MLOntology:CompleteLinkage ;
+                           MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ;
+                           MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                           MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                           MLOntology:handlesNoiseOutliers "false"^^xsd:boolean ;
+                           MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#DBCLASD
+MLOntology:DBCLASD rdf:type owl:NamedIndividual ,
+                            MLOntology:DBCLASD ;
+                   MLOntology:usesMathematicalFoundation MLOntology:ProbabilityDistributions ;
+                   MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                   MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                   MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                   MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#DCEC
+MLOntology:DCEC rdf:type owl:NamedIndividual ,
+                         MLOntology:DCEC ;
+                MLOntology:usesMathematicalFoundation MLOntology:ChainRule ,
+                                                      MLOntology:GradientDescent ;
+                MLOntology:hasEvaluationMetric MLOntology:AdjustedRandIndex ,
+                                               MLOntology:NormalizedMutualInformation ;
+                MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#DCN
+MLOntology:DCN rdf:type owl:NamedIndividual ,
+                        MLOntology:DCN ;
+               MLOntology:usesMathematicalFoundation MLOntology:ChainRule ,
+                                                     MLOntology:GradientDescent ;
+               MLOntology:hasEvaluationMetric MLOntology:AdjustedRandIndex ,
+                                              MLOntology:NormalizedMutualInformation ;
+               MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+               MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#DENCLUE
+MLOntology:DENCLUE rdf:type owl:NamedIndividual ,
+                            MLOntology:DENCLUE ;
+                   MLOntology:usesMathematicalFoundation MLOntology:GradientDescent ,
+                                                         MLOntology:PartialDerivatives ;
+                   MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                   MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                   MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                   MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#Divisive
+MLOntology:Divisive rdf:type owl:NamedIndividual ,
+                             MLOntology:Divisive ;
+                    MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ;
+                    MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                    MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                    MLOntology:handlesNoiseOutliers "false"^^xsd:boolean ;
+                    MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#ElasticNet
+MLOntology:ElasticNet rdf:type owl:NamedIndividual ,
+                               MLOntology:ElasticNet .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#ExpectationMaximization
+MLOntology:ExpectationMaximization rdf:type owl:NamedIndividual ,
+                                            MLOntology:ExpectationMaximization ;
+                                   MLOntology:usesMathematicalFoundation MLOntology:ProbabilityAndStatistics ,
+                                                                         MLOntology:ProbabilityDistributions ;
+                                   MLOntology:hasEvaluationMetric MLOntology:BIC ;
+                                   MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                                   MLOntology:handlesNoiseOutliers "false"^^xsd:boolean ;
+                                   MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#GridDBSCAN
+MLOntology:GridDBSCAN rdf:type owl:NamedIndividual ,
+                               MLOntology:GridDBSCAN ;
+                      MLOntology:usesMathematicalFoundation MLOntology:EuclideanDistance ;
+                      MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                      MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                      MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                      MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#HiddenMarkovModels
+MLOntology:HiddenMarkovModels rdf:type owl:NamedIndividual ,
+                                       MLOntology:HiddenMarkovModels ;
+                              MLOntology:usesMathematicalFoundation MLOntology:ProbabilityAndStatistics ,
+                                                                    MLOntology:ProbabilityDistributions ;
+                              MLOntology:hasEvaluationMetric MLOntology:BIC ;
+                              MLOntology:utilizesMLType MLOntology:UnsupervisedLearning .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#IDEC
+MLOntology:IDEC rdf:type owl:NamedIndividual ,
+                         MLOntology:IDEC ;
+                MLOntology:usesMathematicalFoundation MLOntology:ChainRule ,
+                                                      MLOntology:GradientDescent ;
+                MLOntology:hasEvaluationMetric MLOntology:AdjustedRandIndex ,
+                                               MLOntology:NormalizedMutualInformation ;
+                MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#KPrototype
+MLOntology:KPrototype rdf:type owl:NamedIndividual ,
+                               MLOntology:KPrototype ;
+                      MLOntology:usesMathematicalFoundation MLOntology:EuclideanDistance ,
+                                                            MLOntology:OptimizationTheories ;
+                      MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                      MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                      MLOntology:handlesNoiseOutliers "false"^^xsd:boolean ;
+                      MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#LatentDirichletAllocation
+MLOntology:LatentDirichletAllocation rdf:type owl:NamedIndividual ,
+                                              MLOntology:LatentDirichletAllocation ;
+                                     MLOntology:usesMathematicalFoundation MLOntology:BayesianInference ,
+                                                                           MLOntology:ProbabilityAndStatistics ;
+                                     MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                                     MLOntology:requiresClusterCountK "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#STDBSCAN
+MLOntology:STDBSCAN rdf:type owl:NamedIndividual ,
+                             MLOntology:STDBSCAN ;
+                    MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ;
+                    MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                    MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                    MLOntology:handlesNoiseOutliers "true"^^xsd:boolean ;
+                    MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#SingleLinkage
+MLOntology:SingleLinkage rdf:type owl:NamedIndividual ,
+                                  MLOntology:SingleLinkage ;
+                         MLOntology:usesMathematicalFoundation MLOntology:DistanceAndSimilarityMetrics ;
+                         MLOntology:hasEvaluationMetric MLOntology:SilhouetteScore ;
+                         MLOntology:utilizesMLType MLOntology:UnsupervisedLearning ;
+                         MLOntology:handlesNoiseOutliers "false"^^xsd:boolean ;
+                         MLOntology:requiresClusterCountK "false"^^xsd:boolean .
+
+
 ###  http://www.semanticweb.org/gabrielstamford/ontologies/2026/8/MLOntology#inst_analise_redes
 MLOntology:inst_analise_redes rdf:type owl:NamedIndividual ,
                                        MLOntology:NetworkAnalysis ;
@@ -4068,7 +4291,8 @@ MLOntology:Self-OrganizingMap rdfs:comment "Also known as Kohonen Networks, Self
 
 
 [ rdf:type owl:AllDisjointClasses ;
-  owl:members ( MLOntology:AverageLinkage
+  owl:members ( MLOntology:Agglomerative
+                MLOntology:AverageLinkage
                 MLOntology:BIRCH
                 MLOntology:CACTUS
                 MLOntology:CHAMELEON
